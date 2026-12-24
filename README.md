@@ -2,8 +2,7 @@
 
 ![Crates.io](https://img.shields.io/crates/v/si-exocortex)
 ![Rust](https://img.shields.io/badge/rust-stable-orange)
-![Tests](https://img.shields.io/badge/tests-50%2B-brightgreen)
-![no_std](https://img.shields.io/badge/no__std-compatible-blue)
+![Tests](https://img.shields.io/badge/tests-125-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 **Persistent cognitive substrate for multi-agent systems** — conservation-law aware decision making, tiered memory with half-life decay, inter-agent messaging, and resonance detection.
@@ -43,12 +42,7 @@ Or in `Cargo.toml`:
 si-exocortex = "0.1"
 ```
 
-For `no_std` environments:
-
-```toml
-[dependencies]
-si-exocortex = { version = "0.1", default-features = false }
-```
+The crate requires `std`. The library is imported as `exocortex`.
 
 ## Quick Start
 
@@ -128,7 +122,7 @@ let stats = store.tick();
 This component exists in two languages:
 
 - **Python** (`pip install si-exocortex`) — [SuperInstance/exocortex](https://github.com/SuperInstance/exocortex)
-- **Rust** (`cargo add exocortex`) — [SuperInstance/exocortex-rs](https://github.com/SuperInstance/exocortex-rs)
+- **Rust** (`cargo add si-exocortex`) — [SuperInstance/exocortex-rs](https://github.com/SuperInstance/exocortex-rs)
 
 > **Parity status (honest):** This Rust crate implements the **core
 > in-memory substrate**: agents, conservation laws, tiered memory,
@@ -184,27 +178,27 @@ This component exists in two languages:
 | Method | Description |
 |--------|-------------|
 | `ConservationState::new()` | Initialize conservation state with defaults |
-| `state.check_energy(cost)` | Verify energy budget not exceeded |
-| `state.check_momentum(op)` | Verify operation doesn't flip priority too fast |
-| `state.check_entropy(novelty)` | Verify novelty within bounds |
-| `state.check_information(old, new)` | Verify no silent memory loss |
-| `state.check_symmetry(agent)` | Verify agent identity preserved |
+| `state.can_afford(cost)` | Is there energy left for this? |
+| `state.spend(cost)` | Spend energy; `false` if the budget is exceeded |
+| `state.check_momentum(new_priorities)` | Verify priorities don't flip too fast |
+| `state.check_novelty(cost)` | Verify novelty within bounds |
+| `state.check_information_loss(total_memories)` | Verify no silent memory loss |
+| `state.check_identity_drift(new_vector)` | Verify agent identity preserved |
 
 ### Bus Module (Cortical Bus)
 
 ```rust
-use exocortex::{CorticalBus, MessageType};
+use exocortex::CorticalBus;
 
 let mut bus = CorticalBus::new();
 
-// Subscribe
-bus.subscribe("agent-1", MessageType::Predict);
+// Subscribe: every subscriber gets every event
+bus.subscribe(|event| println!("{} from {}", event.event_type, event.source));
 
-// Publish
-bus.publish(Message::predict("forecast", 0.95));
-
-// Drain matching messages for an agent
-let msgs = bus.drain_for("agent-1");
+// Publish, then dispatch
+bus.emit("predict", "agent-1");
+let dispatched = bus.dispatch_all();
+assert_eq!(dispatched, 1);
 ```
 
 ### Resonance Module
@@ -213,12 +207,14 @@ let msgs = bus.drain_for("agent-1");
 use exocortex::ResonanceEngine;
 
 let mut engine = ResonanceEngine::new();
-engine.add_knowledge("agent-1", &["rust", "systems", "memory"]);
-engine.add_knowledge("agent-2", &["rust", "safety", "concurrency"]);
 
-// Find overlapping knowledge between agents
-let resonances = engine.detect_resonance(0.3); // 30% overlap threshold
+// One agent is asking; another learns something close to the question.
+// You supply the embeddings; these are toy ones.
+engine.record_query("agent-1", "how does borrowing work?", &[1.0, 0.0, 0.0]);
+let hits = engine.record_learning("agent-2", "borrowing rules", &[0.9, 0.1, 0.0]);
+assert_eq!(hits.len(), 1);
 ```
+
 ## Architecture
 
 ```
@@ -292,8 +288,8 @@ cargo test -- --nocapture
 | Package | `pip install si-exocortex` | `cargo add si-exocortex` |
 | Repo | [exocortex](https://github.com/SuperInstance/exocortex) | [exocortex-rs](https://github.com/SuperInstance/exocortex-rs) (this) |
 | Dependencies | stdlib + numpy | **zero** external deps |
-| `no_std` | N/A | ✅ (`default-features = false`) |
-| Spec compatibility | Reference implementation | Feature-complete port |
+| `no_std` | N/A | ❌ (requires `std`) |
+| Spec compatibility | Reference implementation | Core in-memory substrate (see parity status above) |
 
 Both implementations share the same architecture specification. Agents, messages, and memory entries are structurally compatible.
 
