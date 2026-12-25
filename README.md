@@ -5,36 +5,19 @@
 ![Tests](https://img.shields.io/badge/tests-125-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-## Install
-
-```sh
-cargo add si-exocortex
-```
-
-or in Cargo.toml:
-
-```toml
-[dependencies]
-si-exocortex = "0.1.3"
-```
-
-Latest release: **0.1.3** — [docs.rs](https://docs.rs/si-exocortex) · [source](https://github.com/SuperInstance/exocortex-rs) · [version history](#version-history)
-
 ## Version history
+
+Latest release: **0.1.4** — [docs.rs](https://docs.rs/si-exocortex) · [source](https://github.com/SuperInstance/exocortex-rs) · [version history](#version-history)
 
 | Version | Released | What changed |
 |---|---|---|
+| 0.1.4 | 2026-12-25 | Released 2026-12-25. |
 | 0.1.3 | 2026-12-25 | Released 2026-12-25. |
 | 0.1.2 | 2026-12-25 | Released 2026-12-25. |
 | 0.1.1 | 2026-07-12 | Released 2026-07-12. |
 | 0.1.0 | 2026-07-12 | Released 2026-07-12. |
 
 
-**Persistent cognitive substrate for multi-agent systems** — conservation-law aware decision making, tiered memory with half-life decay, inter-agent messaging, and resonance detection.
-
-Zero external dependencies. Bring your own async runtime, storage backend, and transport layer.
-
----
 
 ## Philosophy
 
